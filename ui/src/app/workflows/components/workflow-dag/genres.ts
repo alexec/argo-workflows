@@ -6,6 +6,8 @@ export const genres = {
     HTTP: true,
     Pod: true,
     Plugin: true,
+    Job: true,
+    JobStep: true,
     Retry: true,
     Skipped: true,
     StepGroup: false,

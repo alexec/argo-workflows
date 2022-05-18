@@ -2,6 +2,8 @@ package controller
 
 import (
 	"reflect"
+	"strconv"
+	"strings"
 	"time"
 
 	log "github.com/sirupsen/logrus"
@@ -60,6 +62,18 @@ func (woc *wfOperationCtx) taskResultReconciliation() {
 				Info("task-result changed")
 			woc.wf.Status.Nodes[nodeID] = *new
 			woc.updated = true
+		}
+	}
+	for _, n := range woc.wf.Status.Nodes.Filter(func(n wfv1.NodeStatus) bool {
+		return n.Type == wfv1.NodeTypeJobStep
+	}) {
+		parts := strings.Split(n.Name, ".")
+		nodeName := parts[0]
+		i, _ := strconv.Atoi(parts[1])
+		id := woc.wf.NodeID(nodeName)
+		p := woc.wf.Status.Nodes[id].Progress
+		if int64(i) < p.N() && !n.Completed() {
+			woc.markNodePhase(nodeName, wfv1.NodeSucceeded)
 		}
 	}
 }
