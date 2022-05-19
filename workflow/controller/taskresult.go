@@ -2,7 +2,6 @@ package controller
 
 import (
 	"reflect"
-	"strconv"
 	"strings"
 	"time"
 
@@ -64,16 +63,17 @@ func (woc *wfOperationCtx) taskResultReconciliation() {
 			woc.updated = true
 		}
 	}
-	for _, n := range woc.wf.Status.Nodes.Filter(func(n wfv1.NodeStatus) bool {
+	for _, step := range woc.wf.Status.Nodes.Filter(func(n wfv1.NodeStatus) bool {
 		return n.Type == wfv1.NodeTypeJobStep
 	}) {
-		parts := strings.Split(n.Name, ".")
-		nodeName := parts[0]
-		i, _ := strconv.Atoi(parts[1])
-		id := woc.wf.NodeID(nodeName)
-		p := woc.wf.Status.Nodes[id].Progress
-		if int64(i) < p.N() && !n.Completed() {
-			woc.markNodePhase(nodeName, wfv1.NodeSucceeded)
-		}
+		parts := strings.Split(step.Name, ".")
+		jobName := parts[0]
+		stepName := parts[1]
+		id := woc.wf.NodeID(jobName)
+		jobNode := woc.wf.Status.Nodes[id]
+		p := jobNode.Progress
+		tmpl := woc.execWf.GetTemplateByName(jobNode.TemplateName)
+		i := tmpl.Job.StepIndex(stepName)
+		woc.markNodePhase(step.Name, p.Status(i))
 	}
 }

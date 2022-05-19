@@ -17,9 +17,19 @@ func (j Job) GetContainers() []apiv1.Container {
 	}}
 }
 
+func (in *Job) StepIndex(stepName string) int {
+	for i, s := range in.Steps {
+		if s.Name == stepName {
+			return i
+		}
+	}
+	return -1
+}
+
 type JobStep struct {
-	Run string `json:"run" protobuf:"bytes,2,opt,name=run"`
-	If  string `json:"if,omitempty" protobuf:"bytes,3,opt,name=if"`
+	Name string `json:"name" protobuf:"bytes,1,opt,name=name"`
+	Run  string `json:"run" protobuf:"bytes,2,opt,name=run"`
+	If   string `json:"if,omitempty" protobuf:"bytes,3,opt,name=if"`
 }
 
 func (j JobStep) GetIf() string {

@@ -723,6 +723,8 @@ message Job {
 }
 
 message JobStep {
+  optional string name = 1;
+
   optional string run = 2;
 
   optional string if = 3;

@@ -36,16 +36,22 @@ spec:
         image: golang:1.18
         workingDir: /go/src/github.com/golang/example
         steps:
-          - run: git clone -v -b "{{workflow.parameters.branch}}" --single-branch --depth 1 https://github.com/golang/example.git .
-          - run: go mod download -x
-          - run: go build ./...
-          - run: |
+          - name: clone
+            run: git clone -v -b "{{workflow.parameters.branch}}" --single-branch --depth 1 https://github.com/golang/example.git .
+          - name: deps
+            run: go mod download -x
+          - name: build
+            run: go build ./...
+          - name: test
+            run: |
               go install github.com/jstemmer/go-junit-report@latest
               go install github.com/alexec/junit2html@latest
           
               trap 'cat test.out | go-junit-report | junit2html > test-report.html' EXIT
           
               go test -v ./... 2>&1 > test.out
+          - name: fail
+            run: exit 1
       outputs:
         artifacts:
           - name: GOMODCACHE
@@ -58,3 +64,9 @@ spec:
             optional: true
             s3:
               key: "github.com/golang/examples/{{workflow.parameters.branch}}/GOCACHE"
+          - name: test-report
+            path: /go/src/github.com/golang/example/test-report.html
+            archive:
+              none: { }
+            s3:
+              key: "{{workflow.parameters.branch}}/test-report.html"

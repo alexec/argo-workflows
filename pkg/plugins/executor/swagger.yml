@@ -1868,6 +1868,8 @@ definitions:
     properties:
       if:
         type: string
+      name:
+        type: string
       run:
         type: string
     type: object
