@@ -13,7 +13,7 @@ GIT_TAG               := $(shell git describe --exact-match --tags --abbrev=0  2
 GIT_TREE_STATE        := $(shell if [ -z "`git status --porcelain`" ]; then echo "clean" ; else echo "dirty"; fi)
 RELEASE_TAG           := $(shell if [[ "$(GIT_TAG)" =~ ^v[0-9]+\.[0-9]+\.[0-9]+.*$$ ]]; then echo "true"; else echo "false"; fi)
 DEV_BRANCH            := $(shell [ $(GIT_BRANCH) = master ] || [ `echo $(GIT_BRANCH) | cut -c -8` = release- ] || [ `echo $(GIT_BRANCH) | cut -c -4` = dev- ] || [ $(RELEASE_TAG) = true ] && echo false || echo true)
-SRC                   := $(GOPATH)/src/github.com/argoproj/argo-workflows
+SRC                   := $(go env GOPATH)/src/github.com/argoproj/argo-workflows
 
 GREP_LOGS             := ""
 
@@ -146,14 +146,18 @@ define protoc
 
 endef
 
+.PHONY: init
+init: hosts argoexec-image install cli controller ui/node_modules
+
 # cli
 
 .PHONY: cli
 cli: dist/argo
 
-ui/dist/app/index.html: $(shell find ui/src -type f && find ui -maxdepth 1 -type f)
-	# `yarn install` is fast (~2s), so you can call it safely.
+ui/node_modules:
 	JOBS=max yarn --cwd ui install
+
+ui/dist/app/index.html: $(shell find ui/src -type f && find ui -maxdepth 1 -type f) ui/node_modules
 	# `yarn build` is slow, so we guard it with a up-to-date check.
 	JOBS=max yarn --cwd ui build
 
@@ -296,14 +300,6 @@ $(GOPATH)/bin/swagger:
 $(GOPATH)/bin/goimports:
 	go install golang.org/x/tools/cmd/goimports@v0.1.7
 
-/usr/local/bin/clang-format:
-ifeq (, $(shell which clang-format))
-ifeq ($(shell uname),Darwin)
-	brew install clang-format
-else
-	sudo apt-get install clang-format
-endif
-endif
 
 pkg/apis/workflow/v1alpha1/generated.proto: $(GOPATH)/bin/go-to-protobuf $(PROTO_BINARIES) $(TYPES) $(GOPATH)/src/github.com/gogo/protobuf
 	# These files are generated on a v3/ folder by the tool. Link them to the root folder
@@ -452,12 +448,12 @@ $(GOPATH)/bin/goreman:
 .PHONY: start
 ifeq ($(RUN_MODE),local)
 ifeq ($(API),true)
-start: install controller cli $(GOPATH)/bin/goreman
+start: hosts install controller cli $(GOPATH)/bin/goreman
 else
-start: install controller $(GOPATH)/bin/goreman
+start: hosts install controller $(GOPATH)/bin/goreman
 endif
 else
-start: install
+start: hosts install
 endif
 	@echo "starting STATIC_FILES=$(STATIC_FILES) (DEV_BRANCH=$(DEV_BRANCH), GIT_BRANCH=$(GIT_BRANCH)), AUTH_MODE=$(AUTH_MODE), RUN_MODE=$(RUN_MODE), MANAGED_NAMESPACE=$(MANAGED_NAMESPACE)"
 ifneq ($(CTRL),true)
@@ -475,18 +471,19 @@ endif
 ifneq ($(PLUGINS),true)
 	@echo "⚠️  not starting plugins. If you want to test plugins, run 'make start PROFILE=plugins' to start it"
 endif
-	# Check dex, minio, postgres and mysql are in hosts file
-ifeq ($(AUTH_MODE),sso)
-	grep '127.0.0.1.*dex' /etc/hosts
-endif
-	grep '127.0.0.1.*azurite' /etc/hosts
-	grep '127.0.0.1.*minio' /etc/hosts
-	grep '127.0.0.1.*postgres' /etc/hosts
-	grep '127.0.0.1.*mysql' /etc/hosts
 	./hack/port-forward.sh
 ifeq ($(RUN_MODE),local)
 	env DEFAULT_REQUEUE_TIME=$(DEFAULT_REQUEUE_TIME) SECURE=$(SECURE) ALWAYS_OFFLOAD_NODE_STATUS=$(ALWAYS_OFFLOAD_NODE_STATUS) LOG_LEVEL=$(LOG_LEVEL) UPPERIO_DB_DEBUG=$(UPPERIO_DB_DEBUG) IMAGE_NAMESPACE=$(IMAGE_NAMESPACE) VERSION=$(VERSION) AUTH_MODE=$(AUTH_MODE) NAMESPACED=$(NAMESPACED) NAMESPACE=$(KUBE_NAMESPACE) MANAGED_NAMESPACE=$(MANAGED_NAMESPACE) CTRL=$(CTRL) LOGS=$(LOGS) UI=$(UI) API=$(API) PLUGINS=$(PLUGINS) $(GOPATH)/bin/goreman -set-ports=false -logtime=false start $(shell if [ -z $GREP_LOGS ]; then echo; else echo "| grep \"$(GREP_LOGS)\""; fi)
 endif
+
+.PHONY: hosts
+hosts:
+	# Check dex, minio, postgres and mysql are in hosts file
+	grep azurite /etc/hosts || sudo echo '127.0.0.1 azurite' >> /etc/hosts
+	grep dex /etc/hosts || sudo 'echo 127.0.0.1 dex' >> /etc/hosts
+	grep minio /etc/hosts || sudo 'echo 127.0.0.1 minio' >> /etc/hosts
+	grep mysql /etc/hosts || sudo 'echo 127.0.0.1 mysql' >> /etc/hosts
+	grep postgres /etc/hosts || sudo 'echo 127.0.0.1 postgres' >> /etc/hosts
 
 $(GOPATH)/bin/stern:
 	go install github.com/stern/stern@latest

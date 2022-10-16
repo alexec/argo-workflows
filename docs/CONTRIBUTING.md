@@ -27,7 +27,7 @@ We're always looking for contributors.
 
 ### Running Locally
 
-To run Argo Workflows locally for development: [running locally](running-locally.md).
+To run Argo Workflows locally for development: [running locally](dev/running-locally.md).
 
 ### Dependencies
 

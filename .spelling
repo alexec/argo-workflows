@@ -67,6 +67,7 @@ Kubeflow
 Kustomize
 Lifecycle-Hook
 LitmusChaos
+MacOS
 metadata
 MLOps
 MinIO
@@ -88,6 +89,8 @@ PVCs
 Peixuan
 Ploomber
 Postgres
+pre-requisites
+Pre-requisites
 Roadmap
 RoleBinding
 s3
@@ -124,6 +127,7 @@ config
 cpu
 cron
 daemoned
+dev
 dev-container
 dinever
 dropdown
