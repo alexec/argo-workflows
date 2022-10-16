@@ -230,14 +230,16 @@ nav:
   - Developer Guide:
       - CONTRIBUTING.md
       - architecture.md
-      - dev/running-locally.md
-        - pre-requisites.md
-        - code-checkout.md
-        - init-tools.md
-        - start.md
-        - running-tests.md
-        - pre-commit-checks.md
-        - committing-code.md
+      - Running Locally:
+        - dev/running-locally.md
+        - dev/pre-requisites.md
+        - dev/code-checkout.md
+        - dev/init-tools.md
+        - dev/start.md
+        - dev/running-tests.md
+        - dev/pre-commit-checks.md
+        - dev/committing-code.md
+        - dev/dev-container.md
       - doc-changes.md
       - mentoring.md
       - public-api.md

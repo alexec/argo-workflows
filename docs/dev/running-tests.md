@@ -1,6 +1,6 @@
 # Tests
 
-## Unit tests
+## Unit Tests
 
 Run all unit tests:
 
@@ -10,7 +10,7 @@ make test
 
 ## E2E Tests
 
-### Running E2E tests locally
+### Running E2E Tests Locally
 
 Start up Argo Workflows using the following:
 

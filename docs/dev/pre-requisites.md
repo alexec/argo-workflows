@@ -4,7 +4,7 @@ You need to install the following:
 
 * Git
 * Make
-* [Go](<https://golang.org/dl/>
+* [Go](https://golang.org/dl/)
 * Clang Format
 * [`protoc`](http://google.github.io/proto-lens/installing-protoc.html)
 * [`jq`](https://stedolan.github.io/jq/download/)
