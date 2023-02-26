@@ -22,7 +22,7 @@ spec:
     - name: static-files
       command: make server/static/files.go STATIC_FILES=false
       dependencies: go-deps
-    - command: go build -v ./...
+    - command: go build -v ./cmd/...
       name: go-build
       dependencies: static-files go-deps
     - name: cluster-info
