@@ -82,14 +82,13 @@ spec:
         - UPPERIO_DB_DEBUG=1
       ports: "2746"
     - name: ui-deps
-      command: yarn --cwd ui install
+      command: sh -c "command -v yarn && yarn install || true"
+      workingDir: ui
       mutex: deps
-    - name: ui-build
-      command: yarn --cwd ui build
-      dependencies: ui-deps
     - name: ui
-      command: yarn --cwd ui start
-      dependencies: ui-deps server
+      command: sh -c "command -v yarn && yarn start || true"
+      workingDir: ui
+      dependencies: ui-deps
       ports: "8080"
     - name: executor
       command: make argoexec-image
@@ -97,8 +96,10 @@ spec:
       watch: cmd/argoexec config errors pkg util workflow
     - name: example
       command: kubectl create -f examples/hello-world.yaml
-      dependencies: controller
+      dependencies: install
     - name: build
-      dependencies: build-controller build-argo ui-build
+      dependencies: build-controller build-argo
+    - name: pre-test
+      dependencies: build install executor example
     - name: up
-      dependencies: controller server executor ui example
+      dependencies: pre-test controller server ui
