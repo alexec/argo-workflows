@@ -32,9 +32,9 @@ The witnesses copy the body of the function: a call in go2lean uses the contract
 
 Each bug is confirmed with a Go test on the real function (`/tmp/argo-fv-confirm/*_fv_test.go`, put into the package with `go test -overlay /tmp/argo-fv-confirm/overlay.json`, so the repository does not change):
 
-- `doc/bug/workflow-list-pagination-sets-no-continue-when-live-workflows-remain.md` (related: #15639)
-- `doc/bug/unitless-duration-over-9223372036-seconds-becomes-negative.md`
-- `doc/bug/retry-limit-and-backoff-factor-silently-truncated-to-int32.md`
+- `docs/bugs/workflow-list-pagination-sets-no-continue-when-live-workflows-remain.md` (related: #15639)
+- `docs/bugs/unitless-duration-over-9223372036-seconds-becomes-negative.md`
+- `docs/bugs/retry-limit-and-backoff-factor-silently-truncated-to-int32.md`
 
 ## Examined and not modelled
 

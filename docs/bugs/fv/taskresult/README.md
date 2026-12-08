@@ -46,7 +46,7 @@ Go tests (`/tmp/argo-tla-repro/zz_tla_repro_test.go`, build tag `tlarepro`, copi
 
 ## Bugs
 
-Bug reports are in `argo-workflows/doc/bug/`:
+Bug reports are in `argo-workflows/docs/bugs/`:
 
 - `stale-task-result-with-same-node-id-gives-node-old-outputs.md` (config `Stale`)
 - `task-result-timeout-never-fires-so-resource-node-stays-unfulfilled.md` (configs `ResourceCrash`, `ResourceCrashFixed`)

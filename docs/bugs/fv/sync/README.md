@@ -34,7 +34,7 @@ Properties that pass with the Go behaviour:
 - The semaphore status records every wait, so semaphore queues have no stale entry (`Semaphore.cfg`).
 - The Weighted semaphore always equals min(holders, limit) through resizes up and down, `reacquire` above the limit, and `release` (no `Release` panic, no acquire over the limit).
 
-## Bugs (confirmed by Go test; files in argo-workflows `doc/bug/`)
+## Bugs (confirmed by Go test; files in argo-workflows `docs/bugs/`)
 
 1. `terminated-pending-workflow-blocks-mutex-queue.md`: `MutexStatus.LockWaiting` records no wait when the mutex has no holder, so `ReleaseAll` on terminate leaves the queue key, and the mutex is blocked until the workflow is deleted.
 2. `aborted-db-transaction-leaks-in-memory-lock.md`: an aborted transaction does not undo the in-memory acquisition, and the status does not record it, so `ReleaseAll` cannot release it.

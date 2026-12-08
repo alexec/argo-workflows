@@ -38,7 +38,7 @@ Run: `./run.sh <config>...` (TLC in `eclipse-temurin:21-jre` on Colima, one work
 
 What passed: with no lost write and no worker crash, all five properties hold. This includes a replacement that races a worker's claim (`Drop` then the live read, `settleRacedClaim`), two workers that race for one TaskSet, and the withdrawal of a claim on a deleted TaskSet. With lost writes and no replacement, adoption of the TaskSet keeps all five properties.
 
-Bugs (in `argo-workflows/doc/bug/`):
+Bugs (in `argo-workflows/docs/bugs/`):
 
 - `lost-status-write-after-version-replace-orphans-pooled-taskset.md`
 - `worker-restart-ends-pooled-node-while-main-runs-its-task.md`

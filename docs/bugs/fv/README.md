@@ -1,6 +1,6 @@
 # Formal verification models
 
-These are the models, proofs and tests that found the bugs in `doc/bug/` and in issue #17865.
+These are the models, proofs and tests that found the bugs in `docs/bugs/` and in issue #17865.
 
 | Folder | What it has |
 |---|---|
