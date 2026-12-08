@@ -1117,6 +1117,26 @@ endif
 docs-serve: docs ## Build and serve the docs on localhost
 	$(TOOL_PROPERDOCS) serve
 
+# formal verification (hack/fv/AGENTS.md); all of these run at low priority
+
+.PHONY: fv-tlc
+fv-tlc: ## Run TLC on one model config: make fv-tlc SPEC=hack/fv/tla/sync/SyncLock.tla CFG=hack/fv/tla/sync/Mutex.cfg
+	@test -n "$(SPEC)" -a -n "$(CFG)" || (echo "usage: make fv-tlc SPEC=path/Spec.tla CFG=path/Config.cfg" >&2; exit 2)
+	hack/fv/tlc.sh $(SPEC) $(CFG)
+
+.PHONY: fv-lean
+fv-lean: ## Check the go2lean contracts of one Go package: make fv-lean PKG=hack/fv/models/retry
+	@test -n "$(PKG)" || (echo "usage: make fv-lean PKG=path/to/package" >&2; exit 2)
+	hack/fv/lean.sh $(PKG)
+
+.PHONY: fv-check
+fv-check: ## Run every TLC model config and check that each gives its expected result
+	hack/fv/check.sh
+
+.PHONY: fv-test
+fv-test: ## Run the bug reproduction tests (build tag fv); each one fails while its bug is not fixed
+	env KUBECONFIG=/dev/null GOMAXPROCS=2 nice -n 19 go test -tags fv -count=1 -run '^TestFV' ./workflow/common/ ./workflow/sync/ ./workflow/controller/ ./server/workflow/
+
 # pre-commit checks
 
 .git/hooks/%: hack/git/hooks/%

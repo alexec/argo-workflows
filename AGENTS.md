@@ -4,7 +4,7 @@ Kubernetes-native workflow engine: workflows are CRDs, each step runs as a conta
 
 The repo must be checked out at `$GOPATH/src/github.com/argoproj/argo-workflows` or codegen breaks.
 
-Per-directory guidance lives in nested AGENTS.md files: `workflow/controller/AGENTS.md`, `ui/AGENTS.md`, `docs/AGENTS.md`. Read the relevant one before working in those areas — agents that only auto-load CLAUDE.md files must read these explicitly.
+Per-directory guidance lives in nested AGENTS.md files: `workflow/controller/AGENTS.md`, `ui/AGENTS.md`, `docs/AGENTS.md`, `hack/fv/AGENTS.md` (formal verification with TLA+ and Lean 4: models, bug reproduction tests, and the cause file template). Read the relevant one before working in those areas — agents that only auto-load CLAUDE.md files must read these explicitly.
 
 ## Commands
 
