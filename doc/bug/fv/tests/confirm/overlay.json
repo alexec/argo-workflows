@@ -1,0 +1,3 @@
+{"Replace":{
+"/path/to/argo-workflows/server/workflow/paging_fv_test.go":"/tmp/argo-fv-confirm/paging_fv_test.go",
+"/path/to/argo-workflows/workflow/common/retry_fv_test.go":"/tmp/argo-fv-confirm/retry_fv_test.go"}}

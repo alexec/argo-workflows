@@ -1,0 +1,4 @@
+{"Replace": {
+ "/path/to/argo-workflows/workflow/sync/zz_fv_confirm_test.go": "/path/to/argo-fv/sync/gotest/zz_fv_confirm_test.go",
+ "/path/to/argo-workflows/workflow/sync/zz_fv_mixed_test.go": "/path/to/argo-fv/sync/gotest/zz_fv_mixed_test.go"
+}}
