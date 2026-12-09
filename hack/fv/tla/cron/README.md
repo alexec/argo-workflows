@@ -8,12 +8,12 @@ Run all models: `make fv-check`. Run one: `make fv-tlc SPEC=hack/fv/tla/cron/Cro
 
 | Part | Go code |
 |---|---|
-| `Fire` (cron job `Run`, no lock) | `workflow/cron/operator.go:80`, `cron_facade.go:51` |
-| `Process` (queue worker, `keyLock`) | `workflow/cron/controller.go:125-200` |
-| `RunStep` (policy, terminate, Create) | `operator.go:90-150`, `operator.go:290-330` |
-| `Patch` (`persistUpdate`) | `operator.go:197-215` |
-| `SyncAll` (`reconcileActiveWfs`) | `controller.go:215-270`, `operator.go:407-445` |
-| `DeliverCron`, `DeliverWf` | informers, `controller.go:100-110`, `controller.go:176-200` |
+| `Fire` (cron job `Run`, no lock) | `workflow/cron/operator.go:93`, `cron_facade.go:52` |
+| `Process` (queue worker, `keyLock`) | `workflow/cron/controller.go:148-215` |
+| `RunStep` (policy, terminate, Create) | `operator.go:97-160`, `operator.go:275-335` |
+| `Patch` (`persistUpdate`) | `operator.go:196` |
+| `SyncAll` (`reconcileActiveWfs`) | `controller.go:268-320`, `operator.go:390-425` |
+| `DeliverCron`, `DeliverWf` | informers, `controller.go:125`, `controller.go:240` |
 | `Restart` | `cmd/workflow-controller/main.go:185` (a lost lease stops the controller and the cron controller) |
 
 Assumptions: a reconcile and an API call are short and a schedule slot is long, so the clock moves on only when the operations and the informers have caught up (`Quiet`). A workflow does not finish while a patch that records it is in flight. The workflow informer is allowed to lag and to be unsynced after a restart. A second controller that runs at the same time as the first (a lease that has expired but is still used) is not modeled.

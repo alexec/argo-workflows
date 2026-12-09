@@ -56,14 +56,14 @@ Init ==
 
 \* ---- helpers ----
 
-\* shouldOutstandingWorkflowsBeRun (operator.go:337): the latest missed slot, if inside the deadline.
+\* shouldOutstandingWorkflowsBeRun (operator.go:348): the latest missed slot, if inside the deadline.
 Missed(c) ==
     LET cands == {t \in Slots : t > c.lst /\ t <= now}
         latest == CHOOSE t \in cands : \A u \in cands : u <= t
     IN IF c.lst = 0 \/ cands = {} \/ DEADLINE = 0 THEN 0
        ELSE IF now - latest < DEADLINE THEN latest ELSE 0
 
-\* reconcileActiveWfs (operator.go:407): the active list is the workflows that exist and are not finished.
+\* reconcileActiveWfs (operator.go:390): the active list is the workflows that exist and are not finished.
 RunningIn(w) == {t \in Slots : w[t] = "run"}
 
 \* A patch is one API call: it ends long before the workflow it records can finish.
@@ -73,8 +73,8 @@ CtrlBusy == \E i \in 1..2 : ops[i].pc # "idle" /\ ops[i].src = "ctrl"
 
 \* ---- actions ----
 
-\* run() up to the API call: enforceRuntimePolicy (operator.go:274), terminateOutstandingWorkflows
-\* (operator.go:313), then SubmitWorkflow Create (operator.go:127). It reads only the snapshot o,
+\* run() up to the API call: enforceRuntimePolicy (operator.go:275), terminateOutstandingWorkflows
+\* (operator.go:317), then SubmitWorkflow Create (operator.go:138). It reads only the snapshot o,
 \* so the policy check and the Create are one step. The patch is a later step.
 RunStep(i, o) ==
     LET own == FIX_OWN /\ o.t \in o.act
@@ -90,11 +90,11 @@ RunStep(i, o) ==
        /\ selfKilled' = (selfKilled \/ (replace /\ o.t \in o.act /\ wf[o.t] = "run"))
        /\ ops' = [ops EXCEPT ![i] = [o EXCEPT !.pc = "patch",
               !.nl = IF create THEN o.t
-                     ELSE IF own \/ exists THEN Max(o.lst, o.t)   \* operator.go:131-136 (#17717)
+                     ELSE IF own \/ exists THEN Max(o.lst, o.t)   \* operator.go:143-148 (#17717)
                      ELSE o.lst,
               !.na = IF create THEN o.act \cup {o.t} ELSE o.act]]
 
-\* robfig/cron fires the job: Run() (operator.go:80). It takes no lock (controller.go: keyLock is
+\* robfig/cron fires the job: Run() (operator.go:93). It takes no lock (controller.go: keyLock is
 \* held by processNextCronItem and syncCronWorkflow only).
 Fire(i) ==
     /\ ~ticked /\ now >= 1 /\ job.valid /\ ops[i] = Idle
@@ -110,7 +110,7 @@ SkipFire ==
     /\ UNCHANGED <<now, wf, cnt, srvLst, srvAct, cache, wfCache, wfSynced, queued, job, ops,
                    restarts, reconciled, maxLst, selfKilled>>
 
-\* processNextCronItem (controller.go:125): reads the cached CronWorkflow, runs a missed slot
+\* processNextCronItem (controller.go:148): reads the cached CronWorkflow, runs a missed slot
 \* (runOutstandingWorkflows) or else replaces the cron job with one that holds the cached copy.
 Process(i) ==
     /\ queued /\ cache.valid /\ ~CtrlBusy /\ ops[i] = Idle
@@ -125,7 +125,7 @@ Process(i) ==
             /\ UNCHANGED <<ops, wf, cnt, selfKilled>>
     /\ UNCHANGED <<now, ticked, srvLst, srvAct, cache, wfCache, wfSynced, restarts, reconciled, maxLst>>
 
-\* persistUpdate (operator.go:197): a merge patch of the whole status. An empty list is omitted.
+\* persistUpdate (operator.go:196): a merge patch of the whole status. An empty list is omitted.
 Patch(i) ==
     /\ ops[i].pc = "patch"
     /\ LET o == ops[i]
@@ -137,8 +137,8 @@ Patch(i) ==
     /\ ops' = [ops EXCEPT ![i] = Idle]
     /\ UNCHANGED <<now, ticked, wf, cnt, cache, wfCache, wfSynced, queued, restarts, reconciled, selfKilled>>
 
-\* syncAll -> syncCronWorkflow -> reconcileActiveWfs (controller.go:215, operator.go:407)
-\* persistCurrentWorkflowStatus (operator.go:203): replaces status.active.
+\* syncAll -> syncCronWorkflow -> reconcileActiveWfs (controller.go:268, 301, operator.go:390)
+\* persistCurrentWorkflowStatus (operator.go:200): replaces status.active.
 SyncAll ==
     /\ cache.valid /\ ~CtrlBusy
     /\ (~FIX_WAIT_SYNC \/ wfSynced)
@@ -147,14 +147,14 @@ SyncAll ==
     /\ UNCHANGED <<now, ticked, wf, cnt, srvLst, cache, wfCache, wfSynced, queued, job, ops,
                    restarts, maxLst, selfKilled>>
 
-\* The CronWorkflow informer delivers the server state and queues the key (controller.go:176).
+\* The CronWorkflow informer delivers the server state and queues the key (controller.go:240).
 DeliverCron ==
     /\ \/ ~cache.valid \/ cache.lst # srvLst \/ cache.act # srvAct
     /\ cache' = Snap(srvLst, srvAct) /\ queued' = TRUE
     /\ UNCHANGED <<now, ticked, wf, cnt, srvLst, srvAct, wfCache, wfSynced, job, ops,
                    restarts, reconciled, maxLst, selfKilled>>
 
-\* The Workflow informer syncs or catches up (controller.go:100: no WaitForCacheSync).
+\* The Workflow informer syncs or catches up (controller.go:125: no WaitForCacheSync).
 DeliverWf ==
     /\ wfCache # wf \/ ~wfSynced
     /\ wfCache' = wf /\ wfSynced' = TRUE
