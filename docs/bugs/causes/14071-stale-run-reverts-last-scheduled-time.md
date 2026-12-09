@@ -48,7 +48,7 @@ On main it fails: `a run that did not submit moved lastScheduledTime back from 2
 
 ## Proposed fix
 
-Commit 9e35b2d38. `run()` keeps the `lastScheduledTime` it started with, and `persistUpdate` removes `lastScheduledTime` from the patch if the run did not change it:
+Commit 47e721f07. `run()` keeps the `lastScheduledTime` it started with, and `persistUpdate` removes `lastScheduledTime` from the patch if the run did not change it:
 
 ```go
 lastScheduledAtStart := woc.cronWf.Status.LastScheduledTime
