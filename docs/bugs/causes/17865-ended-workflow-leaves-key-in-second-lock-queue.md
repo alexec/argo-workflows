@@ -36,7 +36,7 @@ Messages:   waiter must acquire two free locks; the ended workflow's key blocks 
 
 ## Proposed fix
 
-Commit `37df7b34d` on branch `fv/podgc-sync`. In `ReleaseAll`, remove the key of a waiting node from the queue of every lock in the lock map (`removeFromQueue` does nothing for a key that is not in the queue):
+Commit `6b612b16e` on branch `fv/podgc-sync`. In `ReleaseAll`, remove the key of a waiting node from the queue of every lock in the lock map (`removeFromQueue` does nothing for a key that is not in the queue):
 
 ```go
 key := getHolderKey(wf, node.ID)
