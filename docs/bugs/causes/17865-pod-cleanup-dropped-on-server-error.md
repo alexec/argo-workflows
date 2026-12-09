@@ -31,7 +31,7 @@ Messages:   the delete failed with a server error and nothing retries it
 
 ## Proposed fix
 
-Commit `c56beaf5b` on branch `fv/podgc-sync`: `retry = ... || apierr.IsInternalError(err)` at `pod/queue.go:259`. The workqueue rate limiter spaces the retries.
+Commit `8347084fa` on branch `fv/podgc-sync`: `retry = ... || apierr.IsInternalError(err)` at `pod/queue.go:259`. The workqueue rate limiter spaces the retries.
 
 ## Evidence for the fix
 
