@@ -45,7 +45,7 @@ Config `Restart.cfg`, invariant `NoLeakedPod`, 5 states.
 
 ## Proposed fix
 
-Commit `1874021db` on branch `fv/podgc-sync`. In `commonPodEvent`, add a default case: when the workflow of the pod exists and has the label `completed=true`, and the strategy in the pod annotation deletes a finished pod, queue `deletePod`. The existing code that follows applies the delay from the annotation (`deleteDelayDuration`). The helper `podGCDeletesFinishedPod` has the rule for each strategy (`OnWorkflowSuccess` uses `status.phase` of the workflow).
+Commit `4f622d3dd` on branch `fv/podgc-sync`. In `commonPodEvent`, add a default case: when the workflow of the pod exists and has the label `completed=true`, and the strategy in the pod annotation deletes a finished pod, queue `deletePod`. The existing code that follows applies the delay from the annotation (`deleteDelayDuration`). The helper `podGCDeletesFinishedPod` has the rule for each strategy (`OnWorkflowSuccess` uses `status.phase` of the workflow).
 
 ## Evidence for the fix
 
