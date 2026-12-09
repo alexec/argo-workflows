@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="940" height="556" viewBox="0 0 940 556" font-family="-apple-system, Helvetica, Arial, sans-serif" role="img" aria-label="Timeline of the formal verification work">
-<rect width="940" height="556" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="706" viewBox="0 0 940 706" font-family="-apple-system, Helvetica, Arial, sans-serif" role="img" aria-label="Timeline of the formal verification work">
+<rect width="940" height="706" fill="#ffffff"/>
 <text x="24" y="32" font-size="18" font-weight="600" fill="#191919">Formal verification of Argo Workflows: timeline</text>
-<text x="24" y="52" font-size="12" fill="#666666">Times are US Pacific. A “~” time is approximate. 10 new bugs, 0 reported bugs explained.</text>
-<line x1="112" y1="116" x2="112" y2="528" stroke="#e5e5e5" stroke-width="2"/>
+<text x="24" y="52" font-size="12" fill="#666666">Times are US Pacific. A “~” time is approximate. 14 new bugs, 4 reported bugs explained.</text>
+<line x1="112" y1="116" x2="112" y2="678" stroke="#e5e5e5" stroke-width="2"/>
 <circle cx="30" cy="70" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="42" y="74" font-size="12" fill="#191919">Milestone</text>
 <polygon points="123,63 130,70 123,77 116,70" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
@@ -54,4 +54,19 @@
 <text x="92" y="532" font-size="12" fill="#666666" text-anchor="end">20:27</text>
 <circle cx="112" cy="528" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="130" y="532" font-size="13" fill="#191919">4 TLA+ groups start on machine-68<tspan fill="#666666" font-size="12">  ·  go2lean groups wait for a new release</tspan><title>20:27 Tue 8 Dec: Milestone: 4 TLA+ groups start on machine-68</title></text>
+<text x="92" y="562" font-size="12" fill="#666666" text-anchor="end">20:30</text>
+<polygon points="112,551 119,564 105,564" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="562" font-size="13" fill="#191919">Scorecard and timeline on #17865<title>20:30 Tue 8 Dec: On GitHub: Scorecard and timeline on #17865</title></text>
+<text x="92" y="592" font-size="12" fill="#666666" text-anchor="end">20:50</text>
+<rect x="107" y="583" width="10" height="10" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="592" font-size="13" fill="#191919">Pod GC and sync: #12039 fixed on main, #11588 in part<tspan fill="#666666" font-size="12">  ·  TLA+, fix proposed for #11588</tspan><title>20:50 Tue 8 Dec: Causes of reported bugs: Pod GC and sync: #12039 fixed on main, #11588 in part</title></text>
+<text x="92" y="622" font-size="12" fill="#666666" text-anchor="end">20:50</text>
+<polygon points="112,611 119,618 112,625 105,618" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="622" font-size="13" fill="#191919">3 new bugs: a lock queue leak and 2 pod GC bugs<tspan fill="#666666" font-size="12">  ·  TLA+, all confirmed by a Go test</tspan><title>20:50 Tue 8 Dec: New bugs found: 3 new bugs: a lock queue leak and 2 pod GC bugs</title></text>
+<text x="92" y="652" font-size="12" fill="#666666" text-anchor="end">20:52</text>
+<rect x="107" y="643" width="10" height="10" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="652" font-size="13" fill="#191919">Cron: #14071 and #14022 explained, no cause for #10683<tspan fill="#666666" font-size="12">  ·  TLA+, fixes proposed</tspan><title>20:52 Tue 8 Dec: Causes of reported bugs: Cron: #14071 and #14022 explained, no cause for #10683</title></text>
+<text x="92" y="682" font-size="12" fill="#666666" text-anchor="end">20:52</text>
+<polygon points="112,671 119,678 112,685 105,678" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="682" font-size="13" fill="#191919">1 new bug: a restart empties the Cron active list<tspan fill="#666666" font-size="12">  ·  TLA+, confirmed by a Go test</tspan><title>20:52 Tue 8 Dec: New bugs found: 1 new bug: a restart empties the Cron active list</title></text>
 </svg>
