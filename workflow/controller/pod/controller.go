@@ -177,6 +177,40 @@ func (c *Controller) podOrphaned(ctx context.Context, pod *apiv1.Pod) bool {
 	return un.GetDeletionTimestamp() != nil
 }
 
+// workflowCompleted returns the phase of the workflow that owns pod, and
+// whether that workflow is completed (labelled completed=true).
+func (c *Controller) workflowCompleted(pod *apiv1.Pod) (wfv1.WorkflowPhase, bool) {
+	controllerRef := metav1.GetControllerOf(pod)
+	if controllerRef == nil || controllerRef.Kind != workflow.WorkflowKind {
+		return "", false
+	}
+	obj, exists, err := c.wfInformer.GetIndexer().GetByKey(fmt.Sprintf("%s/%s", pod.Namespace, controllerRef.Name))
+	if err != nil || !exists {
+		return "", false
+	}
+	un, ok := obj.(*unstructured.Unstructured)
+	if !ok || un.GetLabels()[common.LabelKeyCompleted] != "true" {
+		return "", false
+	}
+	phase, _, _ := unstructured.NestedString(un.Object, "status", "phase")
+	return wfv1.WorkflowPhase(phase), true
+}
+
+// podGCDeletesFinishedPod reports whether the strategy deletes pod, whose workflow is
+// completed with workflowPhase, and the pod itself has ended.
+func podGCDeletesFinishedPod(strategy wfv1.PodGCStrategy, podPhase apiv1.PodPhase, workflowPhase wfv1.WorkflowPhase) bool {
+	ended := podPhase == apiv1.PodSucceeded || podPhase == apiv1.PodFailed
+	switch strategy {
+	case wfv1.PodGCOnWorkflowCompletion, wfv1.PodGCOnPodCompletion:
+		return ended
+	case wfv1.PodGCOnWorkflowSuccess:
+		return ended && workflowPhase == wfv1.WorkflowSucceeded
+	case wfv1.PodGCOnPodSuccess:
+		return podPhase == apiv1.PodSucceeded
+	}
+	return false
+}
+
 func podGCFromPod(pod *apiv1.Pod) wfv1.PodGC {
 	if val, ok := pod.Annotations[common.AnnotationKeyPodGCStrategy]; ok {
 		strategy, delay, _ := strings.Cut(val, "/")
@@ -213,10 +247,14 @@ func (c *Controller) commonPodEvent(ctx context.Context, pod *apiv1.Pod, deletin
 		if hasOurFinalizer(pod.Finalizers) {
 			action = removeFinalizer
 		}
-		switch {
-		case podGC.Strategy == wfv1.PodGCOnWorkflowCompletion:
-		case podGC.Strategy == wfv1.PodGCOnPodCompletion:
-		case podGC.Strategy == wfv1.PodGCOnPodSuccess && pod.Status.Phase == apiv1.PodSucceeded:
+		if podGCDeletesFinishedPod(podGC.Strategy, pod.Status.Phase, wfv1.WorkflowFailed) {
+			action = deletePod
+		}
+	default:
+		// The workflow exists. A completed workflow is not reconciled again, so
+		// nothing else queues the cleanup of a pod that the queue lost, for
+		// example in a restart of the controller after the workflow completed.
+		if phase, completed := c.workflowCompleted(pod); completed && podGCDeletesFinishedPod(podGC.Strategy, pod.Status.Phase, phase) {
 			action = deletePod
 		}
 	}
