@@ -256,7 +256,7 @@ func (c *Controller) processNextPodCleanupItem(ctx context.Context) bool {
 	}()
 	if err != nil {
 		log.WithError(err).Warn(ctx, "failed to clean-up pod")
-		retry = errorsutil.IsTransientErr(ctx, err) || apierr.IsConflict(err)
+		retry = errorsutil.IsTransientErr(ctx, err) || apierr.IsConflict(err) || apierr.IsInternalError(err)
 	}
 	return true
 }
