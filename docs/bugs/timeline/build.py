@@ -44,6 +44,7 @@ EVENTS = [
     ("Tue 8 Dec", "21:05", "github", "Scorecard updated: 3 of 22 issues done", ""),
     ("Tue 8 Dec", "21:20", "milestone", "Commits on the group branches use Alex's name for DCO", ""),
     ("Tue 8 Dec", "21:25", "milestone", "All TLA+ groups done: 11 of 22 tracked issues", "11 wait for go2lean"),
+    ("Tue 8 Dec", "21:08", "github", "Causes posted on 9 reported issues", "6 causes found or partly found, 3 already fixed on main"),
 ]
 
 SURFACE, TEXT, TEXT2, GRID = "#ffffff", "#191919", "#666666", "#e5e5e5"
