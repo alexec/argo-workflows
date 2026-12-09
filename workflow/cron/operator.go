@@ -95,7 +95,8 @@ func (woc *cronWfOperationCtx) Run() {
 }
 
 func (woc *cronWfOperationCtx) run(ctx context.Context, scheduledRuntime time.Time) {
-	defer woc.persistUpdate(ctx)
+	lastScheduledAtStart := woc.cronWf.Status.LastScheduledTime
+	defer func() { woc.persistUpdate(ctx, lastScheduledAtStart) }()
 
 	woc.log.Info(ctx, "Running")
 
@@ -193,8 +194,23 @@ func getWorkflowObjectReference(wf *v1alpha1.Workflow, runWf *v1alpha1.Workflow)
 	}
 }
 
-func (woc *cronWfOperationCtx) persistUpdate(ctx context.Context) {
-	woc.patch(ctx, map[string]any{"status": woc.cronWf.Status, "metadata": map[string]any{"annotations": woc.cronWf.Annotations, "labels": woc.cronWf.Labels}})
+// persistUpdate patches the status. It sends lastScheduledTime only if this run changed it. The run
+// started from a copy of the CronWorkflow that can be old, and a patch with the old value would move
+// lastScheduledTime back, so a finished run shows up as missed again.
+func (woc *cronWfOperationCtx) persistUpdate(ctx context.Context, lastScheduledAtStart *v1.Time) {
+	var status map[string]any
+	raw, err := json.Marshal(woc.cronWf.Status)
+	if err == nil {
+		err = json.Unmarshal(raw, &status)
+	}
+	if err != nil {
+		woc.log.WithError(err).Error(ctx, "failed to marshal cron workflow status")
+		return
+	}
+	if lastScheduledAtStart.Equal(woc.cronWf.Status.LastScheduledTime) {
+		delete(status, "lastScheduledTime")
+	}
+	woc.patch(ctx, map[string]any{"status": status, "metadata": map[string]any{"annotations": woc.cronWf.Annotations, "labels": woc.cronWf.Labels}})
 }
 
 func (woc *cronWfOperationCtx) persistCurrentWorkflowStatus(ctx context.Context) {
