@@ -1139,7 +1139,7 @@ func (wfc *WorkflowController) processNextItem(ctx context.Context) bool {
 	// A Running workflow must never be postponed, even if the throttler no longer admits
 	// it (e.g. it was removed when an archive attempt failed mid-flight): skipping
 	// reconciliation would orphan its pods (#14123).
-	if (!shutdownStrategy.Enabled() || shutdownStrategy != wfv1.ShutdownStrategyTerminate) && !wfc.throttler.Admit(key) && wf.Status.Phase != wfv1.WorkflowRunning {
+	if (!shutdownStrategy.Enabled() || shutdownStrategy != wfv1.ShutdownStrategyTerminate) && !wfc.throttler.Admit(key) && wf.Status.Phase != wfv1.WorkflowRunning && !wf.Status.Phase.Completed() {
 		logger.WithFields(logging.Fields{"workflow": wf.Name, "namespace": wf.Namespace, "key": key}).
 			Info(ctx, "Workflow processing has been postponed due to max parallelism limit")
 		if wf.Status.Phase == wfv1.WorkflowUnknown {
@@ -1161,7 +1161,10 @@ func (wfc *WorkflowController) processNextItem(ctx context.Context) bool {
 		// must be done with woc
 		// woc.reapplyFailed (set in memory when Update failed) also blocks Remove so we do not free
 		// parallelism while woc.wf may not match the API object (e.g. connection reset before persist).
-		if !reconciliationNeeded(woc.wf) && !woc.reapplyFailed {
+		//
+		// An ended workflow gives its slot back even when it is still reconciled for artifact GC
+		// (the finalizer stays until deletion with OnWorkflowDeletion): it no longer runs.
+		if (woc.wf.Status.Phase.Completed() || !reconciliationNeeded(woc.wf)) && !woc.reapplyFailed {
 			wfc.throttler.Remove(key)
 		}
 	}()
@@ -1275,6 +1278,18 @@ func (wfc *WorkflowController) getWorkflowByKey(ctx context.Context, key string)
 		return nil, false
 	}
 	return obj, true
+}
+
+// addToThrottler queues a workflow for a parallelism slot, unless it has ended: an ended workflow that is
+// still reconciled (artifact GC finalizer) must not take a slot, as nothing gives it back.
+func (wfc *WorkflowController) addToThrottler(key string, obj any, priority int32, creation time.Time) {
+	if un, ok := obj.(*unstructured.Unstructured); ok {
+		phase, _, _ := unstructured.NestedString(un.Object, "status", "phase")
+		if wfv1.WorkflowPhase(phase).Completed() {
+			return
+		}
+	}
+	wfc.throttler.Add(key, priority, creation)
 }
 
 func reconciliationNeeded(wf metav1.Object) bool {
@@ -1448,7 +1463,7 @@ func (wfc *WorkflowController) addWorkflowInformerHandlers(ctx context.Context) 
 						// for a new workflow, we do not want to rate limit its execution using AddRateLimited
 						wfc.wfQueue.AddAfter(key, wfc.Config.InitialDelay.Duration)
 						priority, creation := getWfPriority(obj)
-						wfc.throttler.Add(key, priority, creation)
+						wfc.addToThrottler(key, obj, priority, creation)
 					}
 				},
 				// This function is called when an updated (we already know about this object)
@@ -1463,7 +1478,7 @@ func (wfc *WorkflowController) addWorkflowInformerHandlers(ctx context.Context) 
 					if err == nil {
 						wfc.enqueueWorkflowUpdate(ctx, key, newWf)
 						priority, creation := getWfPriority(newObj)
-						wfc.throttler.Add(key, priority, creation)
+						wfc.addToThrottler(key, newObj, priority, creation)
 					}
 				},
 				// This function is called when an object is to be removed
