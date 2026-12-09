@@ -1135,7 +1135,7 @@ fv-check: ## Run every TLC model config and check that each gives its expected r
 
 .PHONY: fv-test
 fv-test: ## Run the bug reproduction tests (build tag fv); each one fails while its bug is not fixed
-	env KUBECONFIG=/dev/null GOMAXPROCS=2 nice -n 19 go test -tags fv -count=1 -run '^TestFV' ./workflow/common/ ./workflow/sync/ ./workflow/controller/ ./server/workflow/
+	env KUBECONFIG=/dev/null GOMAXPROCS=2 nice -n 19 go test -tags fv -count=1 -run '^TestFV' ./workflow/common/ ./workflow/sync/ ./workflow/controller/ ./workflow/cron/ ./server/workflow/
 
 # pre-commit checks
 
