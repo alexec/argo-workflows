@@ -118,6 +118,16 @@ func (woc *cronWfOperationCtx) run(ctx context.Context, scheduledRuntime time.Ti
 		woc.setAsCompleted()
 	}
 
+	// The workflow of this scheduled time is already active: another run (or syncAll) was faster than
+	// the status update. Do not apply the concurrency policy to it, Replace would stop it.
+	childName := getChildWorkflowName(woc.cronWf.Name, scheduledRuntime)
+	for _, ref := range woc.cronWf.Status.Active {
+		if ref.Name == childName {
+			woc.recordScheduledTime(scheduledRuntime)
+			return
+		}
+	}
+
 	proceed, err := woc.enforceRuntimePolicy(ctx)
 	if err != nil {
 		woc.reportCronWorkflowError(ctx, v1alpha1.ConditionTypeSubmissionError, fmt.Sprintf("run policy error: %s", err))
@@ -128,7 +138,7 @@ func (woc *cronWfOperationCtx) run(ctx context.Context, scheduledRuntime time.Ti
 
 	woc.metrics.CronWfTrigger(ctx, woc.cronWf.Name, woc.cronWf.Namespace)
 
-	wf := common.ConvertCronWorkflowToWorkflowWithProperties(ctx, woc.cronWf, getChildWorkflowName(woc.cronWf.Name, scheduledRuntime), scheduledRuntime)
+	wf := common.ConvertCronWorkflowToWorkflowWithProperties(ctx, woc.cronWf, childName, scheduledRuntime)
 
 	wfDefaults, err := woc.workflowDefaults(ctx)
 	if err != nil {
@@ -142,10 +152,7 @@ func (woc *cronWfOperationCtx) run(ctx context.Context, scheduledRuntime time.Ti
 		// The name is derived from the scheduled time, so the run happened and only the status update
 		// was lost. Record it, or this run is seen as missed again and resubmitted once the workflow is gone.
 		if apierrors.IsAlreadyExists(err) {
-			last := woc.cronWf.Status.LastScheduledTime
-			if last == nil || last.Before(&v1.Time{Time: scheduledRuntime}) {
-				woc.cronWf.Status.LastScheduledTime = &v1.Time{Time: scheduledRuntime}
-			}
+			woc.recordScheduledTime(scheduledRuntime)
 			return
 		}
 		woc.reportCronWorkflowError(ctx, v1alpha1.ConditionTypeSubmissionError, fmt.Sprintf("Failed to submit Workflow: %s", err))
@@ -156,6 +163,14 @@ func (woc *cronWfOperationCtx) run(ctx context.Context, scheduledRuntime time.Ti
 	woc.cronWf.Status.Phase = v1alpha1.ActivePhase
 	woc.cronWf.Status.LastScheduledTime = &v1.Time{Time: scheduledRuntime}
 	woc.cronWf.Status.Conditions.RemoveCondition(v1alpha1.ConditionTypeSubmissionError)
+}
+
+// recordScheduledTime moves lastScheduledTime forward to the scheduled time of a run that happened.
+func (woc *cronWfOperationCtx) recordScheduledTime(scheduledRuntime time.Time) {
+	last := woc.cronWf.Status.LastScheduledTime
+	if last == nil || last.Before(&v1.Time{Time: scheduledRuntime}) {
+		woc.cronWf.Status.LastScheduledTime = &v1.Time{Time: scheduledRuntime}
+	}
 }
 
 // workflowDefaults resolves the defaults for this CronWorkflow's namespace. It tolerates a
