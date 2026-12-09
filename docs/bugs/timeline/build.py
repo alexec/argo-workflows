@@ -32,6 +32,11 @@ EVENTS = [
     ("Tue 8 Dec", "10:32", "github", "#17865 tracks 22 open bugs as sub-issues", ""),
     ("Tue 8 Dec", "12:42", "milestone", "Shared starting branch formal-verification pushed", "fv-check 22 of 22, 9 Go tests"),
     ("Tue 8 Dec", "20:27", "milestone", "4 TLA+ groups start on machine-68", "go2lean groups wait for a new release"),
+    ("Tue 8 Dec", "20:30", "github", "Scorecard and timeline on #17865", ""),
+    ("Tue 8 Dec", "20:50", "cause", "Pod GC and sync: #12039 fixed on main, #11588 in part", "TLA+, fix proposed for #11588", 2),
+    ("Tue 8 Dec", "20:50", "new", "3 new bugs: a lock queue leak and 2 pod GC bugs", "TLA+, all confirmed by a Go test", 3),
+    ("Tue 8 Dec", "20:52", "cause", "Cron: #14071 and #14022 explained, no cause for #10683", "TLA+, fixes proposed", 2),
+    ("Tue 8 Dec", "20:52", "new", "1 new bug: a restart empties the Cron active list", "TLA+, confirmed by a Go test", 1),
 ]
 
 SURFACE, TEXT, TEXT2, GRID = "#ffffff", "#191919", "#666666", "#e5e5e5"
