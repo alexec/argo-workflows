@@ -835,10 +835,14 @@ func (sm *Manager) ReleaseAll(ctx context.Context, wf *wfv1.Workflow) bool {
 
 	for _, node := range wf.Status.Nodes {
 		if node.SynchronizationStatus != nil && node.SynchronizationStatus.Waiting != "" {
-			lock, ok := sm.syncLockMap[node.SynchronizationStatus.Waiting]
-			if ok {
-				if err := lock.removeFromQueue(ctx, getHolderKey(wf, node.ID)); err != nil {
-					sm.log.WithField("key", getHolderKey(wf, node.ID)).WithError(err).Warn(ctx, "Error removing from queue")
+			// The status records only the first lock the node failed to take, but
+			// TryAcquire queued the node on every lock of its template. Remove it
+			// from all queues: a key left behind at the front of another lock's
+			// queue blocks that lock until the workflow is deleted.
+			key := getHolderKey(wf, node.ID)
+			for _, lock := range sm.syncLockMap {
+				if err := lock.removeFromQueue(ctx, key); err != nil {
+					sm.log.WithField("key", key).WithError(err).Warn(ctx, "Error removing from queue")
 				}
 			}
 			node.SynchronizationStatus = nil
