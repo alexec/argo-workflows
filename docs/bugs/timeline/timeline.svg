@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="556" viewBox="0 0 940 556" font-family="-apple-system, Helvetica, Arial, sans-serif" role="img" aria-label="Timeline of the formal verification work">
+<rect width="940" height="556" fill="#ffffff"/>
+<text x="24" y="32" font-size="18" font-weight="600" fill="#191919">Formal verification of Argo Workflows: timeline</text>
+<text x="24" y="52" font-size="12" fill="#666666">Times are US Pacific. A “~” time is approximate. 10 new bugs, 0 reported bugs explained.</text>
+<line x1="112" y1="116" x2="112" y2="528" stroke="#e5e5e5" stroke-width="2"/>
+<circle cx="30" cy="70" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="42" y="74" font-size="12" fill="#191919">Milestone</text>
+<polygon points="123,63 130,70 123,77 116,70" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="135" y="74" font-size="12" fill="#191919">New bugs found</text>
+<rect x="246" y="65" width="10" height="10" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="263" y="74" font-size="12" fill="#191919">Causes of reported bugs</text>
+<polygon points="442,63 449,76 435,76" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text x="454" y="74" font-size="12" fill="#191919">On GitHub</text>
+<text x="24" y="108" font-size="13" font-weight="600" fill="#191919">Mon 7 Dec</text>
+<line x1="24" y1="114" x2="916" y2="114" stroke="#e5e5e5" stroke-width="1"/>
+<text x="92" y="142" font-size="12" fill="#666666" text-anchor="end">20:45</text>
+<circle cx="112" cy="138" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="142" font-size="13" fill="#191919">Read the article. No earlier Argo Workflows issue about TLA+ or Lean.<title>20:45 Mon 7 Dec: Milestone: Read the article. No earlier Argo Workflows issue about TLA+ or Lean.</title></text>
+<text x="92" y="172" font-size="12" fill="#666666" text-anchor="end">20:50</text>
+<circle cx="112" cy="168" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="172" font-size="13" fill="#191919">Round 1 starts: 3 TLA+ agents and 1 go2lean agent<title>20:50 Mon 7 Dec: Milestone: Round 1 starts: 3 TLA+ agents and 1 go2lean agent</title></text>
+<text x="92" y="202" font-size="12" fill="#666666" text-anchor="end">~20:59</text>
+<polygon points="112,191 119,198 112,205 105,198" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="202" font-size="13" fill="#191919">2 new bugs in the hot worker pool<tspan fill="#666666" font-size="12">  ·  TLA+</tspan><title>~20:59 Mon 7 Dec: New bugs found: 2 new bugs in the hot worker pool</title></text>
+<text x="92" y="232" font-size="12" fill="#666666" text-anchor="end">~21:25</text>
+<polygon points="112,221 119,228 112,235 105,228" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="232" font-size="13" fill="#191919">3 new bugs in workflow/sync<tspan fill="#666666" font-size="12">  ·  TLA+, all confirmed by a Go test</tspan><title>~21:25 Mon 7 Dec: New bugs found: 3 new bugs in workflow/sync</title></text>
+<text x="92" y="262" font-size="12" fill="#666666" text-anchor="end">~21:25</text>
+<polygon points="112,251 119,258 112,265 105,258" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="262" font-size="13" fill="#191919">3 new bugs in pure functions: paging, durations, int32<tspan fill="#666666" font-size="12">  ·  go2lean, all confirmed by a Go test</tspan><title>~21:25 Mon 7 Dec: New bugs found: 3 new bugs in pure functions: paging, durations, int32</title></text>
+<text x="92" y="292" font-size="12" fill="#666666" text-anchor="end">~21:28</text>
+<polygon points="112,281 119,288 112,295 105,288" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="292" font-size="13" fill="#191919">2 new bugs in task results<tspan fill="#666666" font-size="12">  ·  TLA+, 1 candidate dropped after its Go test</tspan><title>~21:28 Mon 7 Dec: New bugs found: 2 new bugs in task results</title></text>
+<text x="92" y="322" font-size="12" fill="#666666" text-anchor="end">21:51</text>
+<polygon points="112,311 119,324 105,324" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="322" font-size="13" fill="#191919">#17865 opened with the 10 bugs<title>21:51 Mon 7 Dec: On GitHub: #17865 opened with the 10 bugs</title></text>
+<text x="92" y="352" font-size="12" fill="#666666" text-anchor="end">21:53</text>
+<circle cx="112" cy="348" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="352" font-size="13" fill="#191919">Models, proofs and Go tests saved on the fork<title>21:53 Mon 7 Dec: Milestone: Models, proofs and Go tests saved on the fork</title></text>
+<text x="24" y="378" font-size="13" font-weight="600" fill="#191919">Tue 8 Dec</text>
+<line x1="24" y1="384" x2="916" y2="384" stroke="#e5e5e5" stroke-width="1"/>
+<text x="92" y="412" font-size="12" fill="#666666" text-anchor="end">01:56</text>
+<polygon points="112,401 119,414 105,414" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="412" font-size="13" fill="#191919">ricCap checks all 10 bugs against v4.0.16, v4.1.7 and main<tspan fill="#666666" font-size="12">  ·  wants a pre-release check</tspan><title>01:56 Tue 8 Dec: On GitHub: ricCap checks all 10 bugs against v4.0.16, v4.1.7 and main</title></text>
+<text x="92" y="442" font-size="12" fill="#666666" text-anchor="end">~10:20</text>
+<circle cx="112" cy="438" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="442" font-size="13" fill="#191919">345 open bugs ranked by thumbs-up<title>~10:20 Tue 8 Dec: Milestone: 345 open bugs ranked by thumbs-up</title></text>
+<text x="92" y="472" font-size="12" fill="#666666" text-anchor="end">10:32</text>
+<polygon points="112,461 119,474 105,474" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="472" font-size="13" fill="#191919">#17865 tracks 22 open bugs as sub-issues<title>10:32 Tue 8 Dec: On GitHub: #17865 tracks 22 open bugs as sub-issues</title></text>
+<text x="92" y="502" font-size="12" fill="#666666" text-anchor="end">12:42</text>
+<circle cx="112" cy="498" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="502" font-size="13" fill="#191919">Shared starting branch formal-verification pushed<tspan fill="#666666" font-size="12">  ·  fv-check 22 of 22, 9 Go tests</tspan><title>12:42 Tue 8 Dec: Milestone: Shared starting branch formal-verification pushed</title></text>
+<text x="92" y="532" font-size="12" fill="#666666" text-anchor="end">20:27</text>
+<circle cx="112" cy="528" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="532" font-size="13" fill="#191919">4 TLA+ groups start on machine-68<tspan fill="#666666" font-size="12">  ·  go2lean groups wait for a new release</tspan><title>20:27 Tue 8 Dec: Milestone: 4 TLA+ groups start on machine-68</title></text>
+</svg>
