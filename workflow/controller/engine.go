@@ -689,7 +689,11 @@ func (e *Engine) finalize(ctx context.Context, tasks []dag.Task, onExitCompleted
 	// Under a Stop shutdown the boundary is failed once its exit handlers are
 	// done — unless this boundary IS an onExit handler, which must be allowed
 	// to complete (#16488).
-	phase, message := e.assessDAGPhase(ctx, tasks, e.woc.GetShutdownStrategy().Enabled() && onExitCompleted && !e.onExitTemplate)
+	// A nested DAG or Steps template that has not finished holds the boundary:
+	// it waits for its own exit hooks, and a boundary that ends first is not
+	// entered again, so the nested template and its hooks would never finish
+	// (#15088). A pod that Stop is ending does not hold it.
+	phase, message := e.assessDAGPhase(ctx, tasks, e.woc.GetShutdownStrategy().Enabled() && onExitCompleted && !e.onExitTemplate && !e.nestedBoundaryRunning(ctx, tasks))
 	if e.hookErr != nil && !phase.FailedOrError() {
 		// A hook error ends the boundary Error, without outputs or
 		// memoization, once nothing it has started is still running.
@@ -1096,6 +1100,18 @@ func (e *Engine) assessDAGPhase(ctx context.Context, tasks []dag.Task, isShutdow
 		return phase, e.boundaryFailureMessage(ctx)
 	}
 	return phase, ""
+}
+
+// nestedBoundaryRunning reports whether a task of tasks is a DAG or Steps
+// template whose node has not finished.
+func (e *Engine) nestedBoundaryRunning(ctx context.Context, tasks []dag.Task) bool {
+	for _, task := range tasks {
+		node := e.getTaskNode(ctx, task.GetName())
+		if node != nil && (node.Type == wfv1.NodeTypeDAG || node.Type == wfv1.NodeTypeSteps) && !node.Fulfilled() {
+			return true
+		}
+	}
+	return false
 }
 
 // running reports whether a node of tasks has not finished (see outcome).
