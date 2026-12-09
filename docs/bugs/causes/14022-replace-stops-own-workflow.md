@@ -38,7 +38,7 @@ On main it fails: `Should be empty, but was Terminate: Replace stopped the workf
 
 ## Proposed fix
 
-Commit 2abdff74a. In `run()`, before `enforceRuntimePolicy`, return if the workflow of this scheduled time is already in `status.active`, and record the scheduled time:
+Commit 260ea8811. In `run()`, before `enforceRuntimePolicy`, return if the workflow of this scheduled time is already in `status.active`, and record the scheduled time:
 
 ```go
 childName := getChildWorkflowName(woc.cronWf.Name, scheduledRuntime)
