@@ -40,7 +40,7 @@ On main it fails: `"[]" should have 1 item(s), but has 0: syncAll emptied status
 
 ## Proposed fix
 
-Commit 89a6041d2 (two changes):
+Commit 30060191e (two changes):
 
 1. `workflowLister.List` returns an error while `!informer.HasSynced()` (`workflow/util/util.go`). `syncAll` already returns when `List` returns an error.
 2. `Controller.Run` waits for both informers with `cache.WaitForCacheSync` and runs `syncAll` once before it starts the periodic `syncAll` and the workers (`workflow/cron/controller.go`). So the first run after a restart sees the status that matches the workflows.
