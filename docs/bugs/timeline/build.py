@@ -37,6 +37,9 @@ EVENTS = [
     ("Tue 8 Dec", "20:50", "new", "3 new bugs: a lock queue leak and 2 pod GC bugs", "TLA+, all confirmed by a Go test", 3),
     ("Tue 8 Dec", "20:52", "cause", "Cron: #14071 and #14022 explained, no cause for #10683", "TLA+, fixes proposed", 2),
     ("Tue 8 Dec", "20:52", "new", "1 new bug: a restart empties the Cron active list", "TLA+, confirmed by a Go test", 1),
+    ("Tue 8 Dec", "20:58", "cause", "Daemons and hooks: #15088 explained, #14544 in part, #12911 fixed on main", "TLA+, fixes proposed; #11072 not reproduced", 3),
+    ("Tue 8 Dec", "20:58", "new", "1 new bug: a restart loses the delayed SIGKILL of a daemon", "TLA+, model only", 1),
+    ("Tue 8 Dec", "21:05", "github", "Scorecard updated: 3 of 22 issues done", ""),
 ]
 
 SURFACE, TEXT, TEXT2, GRID = "#ffffff", "#191919", "#666666", "#e5e5e5"
