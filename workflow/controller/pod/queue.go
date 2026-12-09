@@ -213,6 +213,10 @@ func (c *Controller) processNextPodCleanupItem(ctx context.Context) bool {
 			if _, err := c.signalContainers(ctx, namespace, podName, syscall.SIGKILL); err != nil {
 				return err
 			}
+			// The signal goes to PID 1 from inside its PID namespace, and the kernel does
+			// not deliver SIGKILL there. A process that ignores SIGTERM would stay Running,
+			// so end the pod through the API server: the kubelet then kills it.
+			c.queuePodForCleanup(ctx, namespace, podName, deletePod)
 		case labelPodCompleted:
 			pods := c.kubeclientset.CoreV1().Pods(namespace)
 			if err := c.patchPodForCleanup(ctx, pods, namespace, podName, true); err != nil {
