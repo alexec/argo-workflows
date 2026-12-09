@@ -111,6 +111,10 @@ type workflowLister struct {
 }
 
 func (l *workflowLister) List() ([]*wfv1.Workflow, error) {
+	// Before the first list, the store is empty. An empty list is not "no workflows".
+	if !l.informer.HasSynced() {
+		return nil, fmt.Errorf("workflow informer has not synced")
+	}
 	workflows := make([]*wfv1.Workflow, 0)
 	for _, m := range l.informer.GetStore().List() {
 		wf, err := FromUnstructured(m.(*unstructured.Unstructured))

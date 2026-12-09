@@ -131,6 +131,13 @@ func (cc *Controller) Run(ctx context.Context) {
 
 	go cc.cronWfInformer.Informer().Run(ctx.Done())
 
+	// Reconcile status.active with the workflows before any schedule runs. After a restart the
+	// status can miss a workflow whose patch was lost, and Forbid and Replace read that list.
+	if !cache.WaitForCacheSync(ctx.Done(), wfInformer.HasSynced, cc.cronWfInformer.Informer().HasSynced) {
+		return
+	}
+	cc.syncAll(ctx)
+
 	go wait.UntilWithContext(ctx, cc.syncAll, cc.syncPeriod)
 
 	for i := 0; i < cc.cronWorkflowWorkers; i++ {
