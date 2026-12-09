@@ -37,7 +37,7 @@ No TLA+ model: the defect is one statement. The test below shows it on the real 
 
 ## Proposed fix
 
-Commit `1874021db` on branch `fv/podgc-sync` (same commit as the fix for #11588): the orphaned branch calls `podGCDeletesFinishedPod`. For `OnPodCompletion` and `OnWorkflowCompletion` it deletes a pod that has ended (`Succeeded` or `Failed`).
+Commit `4f622d3dd` on branch `fv/podgc-sync` (same commit as the fix for #11588): the orphaned branch calls `podGCDeletesFinishedPod`. For `OnPodCompletion` and `OnWorkflowCompletion` it deletes a pod that has ended (`Succeeded` or `Failed`).
 
 ## Evidence for the fix
 
